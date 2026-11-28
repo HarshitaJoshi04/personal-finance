@@ -1,0 +1,50 @@
+import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+
+// User Schema defines structure of User records in MongoDB
+const userSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: [true, 'Please add a name'],
+    },
+    email: {
+      type: String,
+      required: [true, 'Please add an email'],
+      unique: true,
+      match: [
+        /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
+        'Please add a valid email',
+      ],
+    },
+    password: {
+      type: String,
+      required: [true, 'Please add a password'],
+      minlength: 6,
+    },
+    monthlyBudget: {
+      type: Number,
+      default: 0,
+    },
+  },
+  {
+    timestamps: true, // Automatically manages createdAt and updatedAt fields
+  }
+);
+
+// Pre-save middleware to hash passwords before saving them to database
+userSchema.pre('save', async function (next) {
+  if (!this.isModified('password')) {
+    next();
+  }
+  const salt = await bcrypt.genSalt(10);
+  this.password = await bcrypt.hash(this.password, salt);
+});
+
+// Instance method to check if entered password matches the hashed database password
+userSchema.methods.matchPassword = async function (enteredPassword) {
+  return await bcrypt.compare(enteredPassword, this.password);
+};
+
+const User = mongoose.model('User', userSchema);
+export default User;
