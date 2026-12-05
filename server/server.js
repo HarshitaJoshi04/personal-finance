@@ -1,8 +1,9 @@
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import connectDB from './config/db.js';
-
+import { corsOptions } from './config/cors.js';
+import { env } from './config/env.js';
+import './dnsConfig.js';
 // Route files
 import authRoutes from './routes/authRoutes.js';
 import incomeRoutes from './routes/incomeRoutes.js';
@@ -11,16 +12,15 @@ import budgetRoutes from './routes/budgetRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 
-// Load environment variables
-dotenv.config();
-
 // Establish connection to MongoDB
 connectDB();
 
 const app = express();
 
+app.set('trust proxy', 1);
+
 // Global Middlewares
-app.use(cors()); // Allow cross-origin requests from frontend server
+app.use(cors(corsOptions));
 app.use(express.json()); // Body parser middleware for parsing application/json
 
 // Mount API routes exactly as specified in requirements
@@ -43,15 +43,15 @@ app.use((req, res, next) => {
 
 // Global exception handler middleware
 app.use((err, req, res, next) => {
-  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  const statusCode = err.statusCode || err.status || (res.statusCode === 200 ? 500 : res.statusCode);
   res.status(statusCode).json({
     message: err.message,
     stack: process.env.NODE_ENV === 'production' ? null : err.stack,
   });
 });
 
-const PORT = process.env.PORT || 5000;
+const PORT = env.port;
 
 app.listen(PORT, () => {
-  console.log(`Server running in development mode on port ${PORT}`);
+  console.log(`Server running in ${env.nodeEnv} mode on port ${PORT}`);
 });

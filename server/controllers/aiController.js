@@ -2,6 +2,7 @@ import OpenAI from 'openai';
 import User from '../models/User.js';
 import Income from '../models/Income.js';
 import Expense from '../models/Expense.js';
+import { env } from '../config/env.js';
 
 const inrFormatter = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -16,9 +17,9 @@ const formatINR = (value) => inrFormatter.format(Number(value) || 0);
 // Note: If no API key is provided, the client will fail to instantiate or call, 
 // so we wrap the API call and use a dummy fallback.
 let openai = null;
-if (process.env.OPENAI_API_KEY) {
+if (env.openAiApiKey) {
   openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
+    apiKey: env.openAiApiKey,
   });
 }
 

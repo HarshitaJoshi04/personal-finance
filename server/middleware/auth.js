@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import { env } from '../config/env.js';
 
 // Middleware to protect routes and verify JWT tokens
 export const protect = async (req, res, next) => {
@@ -15,7 +16,7 @@ export const protect = async (req, res, next) => {
       token = req.headers.authorization.split(' ')[1];
 
       // Verify token signatures
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback_secret_key');
+      const decoded = jwt.verify(token, env.jwtSecret);
 
       // Fetch user data from token payload and attach to request
       req.user = await User.findById(decoded.id).select('-password');

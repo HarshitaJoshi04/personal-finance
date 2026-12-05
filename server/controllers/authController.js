@@ -1,10 +1,11 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import { env } from '../config/env.js';
 
 // Helper to generate JWT token using user id
 const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET || 'fallback_secret_key', {
-    expiresIn: '30d',
+  return jwt.sign({ id }, env.jwtSecret, {
+    expiresIn: env.jwtExpiresIn,
   });
 };
 
